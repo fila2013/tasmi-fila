@@ -1,0 +1,24 @@
+// Run only against the disposable loopback fixture, never hosted data.
+import assert from 'node:assert/strict';
+import { createClient } from '@supabase/supabase-js';
+import { deleteMonitoringDate, deleteMonitoringRecord } from '../src/lib/admin/monitoring-delete.ts';
+const client = createClient('http://127.0.0.1:54330', 'sb_publishable_admin_fixture_only', { auth: { persistSession: false, autoRefreshToken: false } });
+const login = await client.auth.signInWithPassword({ email: 'admin.fixture@example.test', password: 'Fixture-only-123' });
+assert.equal(login.error, null);
+const actor = { id: login.data.user.id, role: 'admin', is_active: true };
+const deps = { client, actor };
+const before = await client.from('tasmi_records').select('id,tasmi_date,updated_at');
+assert.equal(before.error, null);
+assert.equal(before.data.length, 51);
+const single = before.data.find(row => row.id === '30000000-0000-4000-8000-000000000001');
+const stale = await deleteMonitoringRecord({ id: single.id, expected_updated_at: '2000-01-01T00:00:00Z' }, deps);
+assert.ok(stale.error);
+assert.equal((await deleteMonitoringRecord({ id: single.id, expected_updated_at: single.updated_at }, deps)).deletedCount, 1);
+assert.ok((await deleteMonitoringDate({ date: '2030-01-01', confirmation: '2030-01-02' }, deps)).error);
+assert.equal((await deleteMonitoringDate({ date: '2030-01-01', confirmation: '2030-01-01' }, deps)).deletedCount, 25);
+const after = await client.from('tasmi_records').select('id,tasmi_date');
+assert.equal(after.error, null);
+assert.equal(after.data.length, 25);
+assert.ok(after.data.every(row => row.tasmi_date !== '2030-01-01' && row.id !== single.id));
+assert.deepEqual(after.data.map(row=>row.id).sort(), before.data.filter(row=>row.id!==single.id && row.tasmi_date!=='2030-01-01').map(row=>row.id).sort());
+console.log('Fixture SDK checks passed: stale delete rejected; single=1; date=25 across pages; other dates preserved; remaining=25.');
