@@ -8,6 +8,7 @@ import { displayTasmiDate } from "@/lib/tasmi/presentation";
 import { verifyRecordAction } from "./actions";
 import { DeleteControl } from "./delete-controls";
 import { SwapControl } from "./swap-control";
+import { EditNamesControl } from "./edit-names-control";
 const subscribeToHydration = () => () => undefined;
 
 function verificationDate(value: string | null) {
@@ -74,6 +75,7 @@ export function MonitoringTable({ records, startNumber, firstPageHref }: { recor
               </div>
             </details>}{!verified && <p aria-disabled="true" className="mt-3 text-[11px] text-slate-400">Sertifikat tersedia setelah verifikasi.</p>}
               <SwapControl record={record} onSwapped={setNotice} />
+              <EditNamesControl record={record} onSaved={setNotice} />
               <DeleteControl target={{ kind: "record", id: record.id, updatedAt: record.updated_at, name: record.student_name, date: record.tasmi_date, time: record.tasmi_time }} onDeleted={setNotice} />
             </td>
           </tr>;

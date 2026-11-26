@@ -1,4 +1,6 @@
-# Tasmi Fila — Fase 8, Fitur Tambahan 3
+# Tasmi Fila — Edit Nama Admin
+
+Tambahan Admin: [Edit Nama Siswa dan Nama Ayah](docs/EDIT_NAMA_ADMIN.md) dari Monitoring untuk kedua status. Penyimpanan hanya mengubah dua nama dan memeriksa versi catatan. Tidak ada migrasi atau environment tambahan.
 
 Fase 8, Fitur Tambahan 3: [logo sekolah pada halaman login](docs/FASE_8_TAMBAHAN_3.md). Logo login kini sama dengan logo pada sidebar Admin dan Guru.
 

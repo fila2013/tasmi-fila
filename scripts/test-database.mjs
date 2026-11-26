@@ -1552,6 +1552,67 @@ try {
     const max=await counterState();
     await asRole('authenticated',actors.admin,async()=>{ await rows(resetSql,[max.n,max.epoch,'RESET NOMOR']); });
   });
+  // Admin name correction uses the existing invoker/RLS UPDATE path, not a
+  // privileged RPC. Exercise the real policies and triggers after all migrations.
+  const nameRecords = [];
+  const readNameRecord = async (id) => (await rows('select *,updated_at::text as revision from public.tasmi_records where id=$1', [id]))[0];
+  const withoutNameChanges = (record) => Object.fromEntries(Object.entries(record).filter(([key]) => !['student_name','father_name','updated_at','revision'].includes(key)));
+  const updateNameSql = 'update public.tasmi_records set student_name=$1,father_name=$2 where id=$3 and updated_at=$4 returning id';
+  await test('Admin corrects names in pending and verified records with a closed input session, preserving schedule, scores and verification audit', async () => {
+    await asRole('authenticated', actors.admin, async () => {
+      await query('update public.system_settings set is_input_session_active=false where id=1');
+      for (const [index,status] of ['pending','telah_tertasmi'].entries()) {
+        nameRecords.push(await insertRecord({ student_name:'Siswa Salah Tulis',father_name:'Nama Ayah Lama',status,tasmi_date:'2090-01-01',tasmi_time:index ? '10:00':'08:00' }));
+      }
+    });
+    for (const record of nameRecords) {
+      const before = await readNameRecord(record.id);
+      await asRole('authenticated', actors.admin, async () => {
+        assert.deepEqual(await rows(updateNameSql, ['Siswa Diperbaiki','Nama Ayah Benar',record.id,before.revision]), [{id:record.id}]);
+      });
+      const after = await readNameRecord(record.id);
+      assert.equal(after.student_name,'Siswa Diperbaiki'); assert.equal(after.father_name,'Nama Ayah Benar');
+      assert.deepEqual(withoutNameChanges(after),withoutNameChanges(before));
+      assert.notEqual(after.revision,before.revision);
+    }
+  });
+  await test('Admin name correction clears father to NULL and stale or deleted revisions cannot overwrite newer names', async () => {
+    const record = nameRecords[0]; const before = await readNameRecord(record.id);
+    await asRole('authenticated', actors.admin, async () => {
+      assert.equal((await rows(updateNameSql,['Siswa Final',null,record.id,before.revision])).length,1);
+      assert.deepEqual(await rows(updateNameSql,['Nama Kedaluwarsa','Ayah Kedaluwarsa',record.id,before.revision]),[]);
+      assert.deepEqual(await rows(updateNameSql,['Tidak Ada',null,'ffffffff-ffff-4fff-8fff-ffffffffffff',before.revision]),[]);
+    });
+    const after = await readNameRecord(record.id);
+    assert.equal(after.student_name,'Siswa Final'); assert.equal(after.father_name,null);
+    assert.deepEqual(withoutNameChanges(after),withoutNameChanges(before));
+  });
+  await test('existing RLS denies Guru editing verified/other records, closed-session edits, inactive Admins and anonymous users', async () => {
+    for (const actor of [actors.guruA,actors.guruB,actors.inactive,actors.unprofiled]) await asRole('authenticated',actor,async()=>{
+      for (const record of nameRecords) assert.deepEqual(await rows(updateNameSql,['Dilarang','Dilarang',record.id,(await readNameRecord(record.id))?.revision ?? record.updated_at]),[]);
+    });
+    await asRole('anon',null,async()=>{ await rejects(updateNameSql,['Dilarang',null,nameRecords[0].id,nameRecords[0].updated_at],['42501']); });
+    const before = await readNameRecord(nameRecords[1].id);
+    await query('update public.users_profiles set is_active=false where id=$1',[actors.admin]);
+    try {
+      await asRole('authenticated',actors.admin,async()=>{ assert.deepEqual(await rows(updateNameSql,['Dilarang',null,before.id,before.revision]),[]); });
+    } finally { await query('update public.users_profiles set is_active=true where id=$1',[actors.admin]); }
+    assert.deepEqual(await readNameRecord(before.id),before);
+  });
+  await test('name-only corrections still work on legacy overlapping/non-five-minute slots without bypassing future booking validation', async () => {
+    const record = nameRecords[1];
+    await database.exec('alter table public.tasmi_records disable trigger tasmi_records_slot_guard');
+    try {
+      await asRole('authenticated',actors.admin,async()=>{ await query("update public.tasmi_records set tasmi_time='08:11:00' where id=$1",[record.id]); });
+    } finally { await database.exec('alter table public.tasmi_records enable trigger tasmi_records_slot_guard'); }
+    const before = await readNameRecord(record.id);
+    await asRole('authenticated',actors.admin,async()=>{
+      assert.equal((await rows(updateNameSql,['Nama Histori Benar',null,record.id,before.revision])).length,1);
+      await rejects("update public.tasmi_records set tasmi_time='08:15:00' where id=$1",[record.id],['23P01']);
+    });
+    const after = await readNameRecord(record.id);
+    assert.deepEqual(withoutNameChanges(after),withoutNameChanges(before));
+  });
   console.log(`\n${completed} database checks passed. Supabase Auth and Storage HTTP services are not exercised.`);
 } finally {
   await database.close();

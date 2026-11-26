@@ -8,6 +8,17 @@ import type { VerificationFormState } from "@/lib/admin/monitoring-types";
 import { deleteMonitoringDate, deleteMonitoringRecord } from "@/lib/admin/monitoring-delete";
 import { listSwapCandidates, swapTasmiSchedules } from "@/lib/admin/schedule-management";
 import { revalidateTasmiViews } from "@/lib/admin/revalidate-tasmi";
+import { updateMonitoringNames, type MonitoringNamesState } from "@/lib/admin/monitoring-names";
+
+export async function updateNamesAction(_previous: MonitoringNamesState, formData: FormData): Promise<MonitoringNamesState> {
+  const { profile } = await requireRole("admin");
+  const result = await updateMonitoringNames({
+    id: formData.get("id"), expected_updated_at: formData.get("expected_updated_at"),
+    student_name: formData.get("student_name"), father_name: formData.get("father_name"),
+  }, { client: await createClient(), actor: profile });
+  if (result.success) revalidateTasmiViews();
+  return result;
+}
 
 function refreshAfterDelete() {
   revalidateTasmiViews();

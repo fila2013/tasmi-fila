@@ -410,6 +410,24 @@ const server = createServer(async (request, response) => {
     if (request.method === "PATCH" && table === "tasmi_records" && authenticated) {
       const input = await readJson(request);
       const params = parsedUrl.searchParams;
+      const isNamesUpdate = input && typeof input === "object" && !Array.isArray(input)
+        && Object.keys(input).length === 2 && Object.hasOwn(input, "student_name") && Object.hasOwn(input, "father_name")
+        && typeof input.student_name === "string" && input.student_name === input.student_name.trim()
+        && input.student_name.length >= 2 && input.student_name.length <= 150
+        && (input.father_name === null || (typeof input.father_name === "string" && input.father_name === input.father_name.trim() && input.father_name.length >= 1 && input.father_name.length <= 150));
+      if (isNamesUpdate) {
+        if (!/^eq\.[0-9a-f-]{36}$/i.test(params.get("id") || "")
+          || !/^eq\.\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/.test(params.get("updated_at") || "")
+          || [...params.keys()].some((key) => !["id", "updated_at", "select"].includes(key))) {
+          apiError(response, 400, "fixture_guard", "Name edits require a record ID and exact revision only."); return;
+        }
+        const matches = filterRows(records, params);
+        for (const record of matches) Object.assign(record, { student_name: input.student_name, father_name: input.father_name, updated_at: revisionNow() });
+        process.stdout.write(`Fixture name edit matched=${matches.length}; schedule, scores and verification unchanged\n`);
+        if (String(request.headers.prefer).includes("return=representation")) sendRows(request, response, matches, new URLSearchParams({ select: params.get("select") || "*" }));
+        else reply(response, 204);
+        return;
+      }
       if (!input || typeof input !== "object" || Array.isArray(input) || Object.keys(input).length !== 1 || input.status !== "telah_tertasmi"
         || !/^eq\.[0-9a-f-]{36}$/.test(params.get("id") || "") || params.get("status") !== "eq.pending"
         || !/^eq\.\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/.test(params.get("updated_at") || "")) {
