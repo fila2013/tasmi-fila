@@ -1,4 +1,6 @@
-# Tasmi Fila — Edit Nama Admin
+# Tasmi Fila
+
+Dashboard Guru: [rincian empat nilai pada pengiriman terbaru](docs/DASHBOARD_GURU_NILAI.md). Fashohah, Tajwid, Kelancaran, dan Kompilasi tampil untuk catatan pending maupun terverifikasi, dengan tampilan dua kolom pada ponsel. Tidak ada migrasi atau environment tambahan.
 
 Tambahan Admin: [Edit Nama Siswa dan Nama Ayah](docs/EDIT_NAMA_ADMIN.md) dari Monitoring untuk kedua status. Penyimpanan hanya mengubah dua nama dan memeriksa versi catatan. Tidak ada migrasi atau environment tambahan.
 

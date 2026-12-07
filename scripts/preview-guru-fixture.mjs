@@ -11,6 +11,7 @@
  * {"scheduleError":true} to simulate an unavailable global schedule,
  * {"scheduleDelay":true} to delay schedule RPC responses by 1.5 seconds,
  * or {"bookingRace":true} to simulate another Guru taking the next submitted slot.
+ * {"seedDashboard":true} adds five own records and one other-owner row for dashboard QA.
  * No env files are read, no outbound requests are made, and no data is persisted.
  */
 import { createServer } from "node:http";
@@ -351,15 +352,32 @@ control.on("line", (line) => {
   try {
     const value = JSON.parse(line);
     if (!value || typeof value !== "object" || Array.isArray(value)
-      || Object.keys(value).some((key) => !["sessionActive", "classActive", "scheduleError", "scheduleDelay", "bookingRace"].includes(key))
+      || Object.keys(value).some((key) => !["sessionActive", "classActive", "scheduleError", "scheduleDelay", "bookingRace", "seedDashboard"].includes(key))
       || Object.values(value).some((item) => typeof item !== "boolean")) throw new Error("invalid_control");
     if (Object.hasOwn(value, "sessionActive")) settings.is_input_session_active = value.sessionActive;
     if (Object.hasOwn(value, "classActive")) classes[0].is_active = value.classActive;
     if (Object.hasOwn(value, "scheduleError")) scheduleError = value.scheduleError;
     if (Object.hasOwn(value, "scheduleDelay")) scheduleDelay = value.scheduleDelay;
     if (Object.hasOwn(value, "bookingRace")) bookingRace = value.bookingRace;
+    if (value.seedDashboard === true) {
+      for (let index = 0; index < 6; index += 1) {
+        const id = `81000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`;
+        if (records.some((row) => row.id === id)) continue;
+        const verified = index % 2 === 1;
+        const timestamp = `2026-12-07T03:${String(59 - index).padStart(2, "0")}:00.000Z`;
+        records.push({
+          id, student_name: index === 5 ? "Siswa Guru Lain (Tidak Boleh Tampil)" : ["Ahmad Hafizh", "Maryam Azzahra", "Muhammad Rayyan Fathurrahman Abdullah", "Aisyah Humaira", "Zaid Abdurrahman"][index],
+          father_name: null, class_id: classes[index % 3].id, teacher_id: index === 5 ? "10000000-0000-4000-8000-000000000099" : TEACHER_ID,
+          tasmi_date: `2026-12-${String(7 - index).padStart(2, "0")}`, tasmi_time: "08:00:00",
+          juz_details: index === 1 ? [28,29,30] : [30], is_mutqin: index === 1,
+          score_fashohah: 86 + index, score_tajwid: 89 + index, score_kelancaran: 95 - index, score_kompilasi: 92 - index,
+          status: verified ? "telah_tertasmi" : "pending", verified_at: verified ? timestamp : null, verified_by: verified ? "10000000-0000-4000-8000-000000000098" : null,
+          created_at: timestamp, updated_at: timestamp,
+        });
+      }
+    }
     process.stdout.write(`Fixture state: sessionActive=${settings.is_input_session_active}, class1Active=${classes[0].is_active}, scheduleError=${scheduleError}, scheduleDelay=${scheduleDelay}, bookingRace=${bookingRace}, records=${records.length}\n`);
-  } catch { process.stdout.write("Fixture control rejected: use only boolean sessionActive/classActive/scheduleError/scheduleDelay/bookingRace JSON.\n"); }
+  } catch { process.stdout.write("Fixture control rejected: use only boolean sessionActive/classActive/scheduleError/scheduleDelay/bookingRace/seedDashboard JSON.\n"); }
 });
 
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => {
