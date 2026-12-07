@@ -6,6 +6,7 @@ import { readInputGate } from "@/lib/tasmi/input-gate";
 import { jakartaDateTime } from "@/lib/tasmi/presentation";
 import { InputAccessNotice } from "@/components/guru/input-access";
 import { TasmiInputForm } from "./form";
+import { TasmiInputConfirmation } from "./confirmation";
 
 export const metadata: Metadata = { title: "Input Tasmi’ | Tasmi Fila" };
 
@@ -33,5 +34,5 @@ export default async function TasmiInputPage() {
       <p className="mt-3 text-sm leading-7 text-slate-500">Hubungi Admin untuk menambahkan atau mengaktifkan kelas sebelum mengisi data Tasmi’.</p>
       <Link href="/guru" className="mt-5 inline-block text-sm font-semibold text-emerald-800 underline underline-offset-4">Kembali ke dashboard</Link>
     </section></>;
-  return <>{heading}<TasmiInputForm classes={classes} initialDateTime={jakartaDateTime()} /></>;
+  return <>{heading}<TasmiInputConfirmation><TasmiInputForm classes={classes} initialDateTime={jakartaDateTime()} /></TasmiInputConfirmation></>;
 }
