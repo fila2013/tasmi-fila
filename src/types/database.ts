@@ -49,6 +49,7 @@ type SystemSettings = {
   quran_coordinator_nik: string;
   certificate_city: string;
   paper_size: PaperSize;
+  certificate_color_mode: "rgb" | "cmyk";
   updated_at: string;
 };
 

@@ -1,0 +1,41 @@
+[
+  {
+    "file": "colour-cmyk-a4",
+    "pages": 1,
+    "colourSpace": "/DeviceCMYK",
+    "paperMm": [
+      210.0,
+      297.0
+    ],
+    "pixels": [
+      2480,
+      3508
+    ]
+  },
+  {
+    "file": "colour-rgb-a4",
+    "pages": 1,
+    "colourSpace": "/DeviceRGB",
+    "paperMm": [
+      210.0,
+      297.0
+    ],
+    "pixels": [
+      2480,
+      3508
+    ]
+  },
+  {
+    "file": "colour-cmyk-f4",
+    "pages": 1,
+    "colourSpace": "/DeviceCMYK",
+    "paperMm": [
+      210.0,
+      330.0
+    ],
+    "pixels": [
+      2480,
+      3898
+    ]
+  }
+]

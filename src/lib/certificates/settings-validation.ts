@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Database } from "@/types/database";
 import { certificateNumberMiddleSchema } from "./numbering";
+import { certificateColorModeSchema } from "./color-mode";
 
 export type CertificateSettings = Database["public"]["Tables"]["system_settings"]["Row"];
 export type CertificateSettingsState = {
@@ -38,6 +39,7 @@ export const certificateStaticSettingsSchema = z.object({
   quran_coordinator_nik: textField("NIK koordinator Al-Qur’an", 50),
   certificate_city: textField("Kota penerbitan", 100),
   paper_size: z.enum(["A4", "F4"], { error: "Pilih ukuran A4 atau F4." }),
+  certificate_color_mode: certificateColorModeSchema,
 });
 
 export const certificateSettingsSchema = certificateStaticSettingsSchema.extend({

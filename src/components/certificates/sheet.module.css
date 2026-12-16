@@ -26,15 +26,30 @@
 .scores th:nth-child(2) { width: 18%; }
 .scores th:nth-child(3) { width: 39%; }
 .prayer { position: absolute; top: 70.4%; left: 8.5%; width: 83%; text-align: center; font-size: 16px; line-height: 1.15; white-space: nowrap; }
-.dates { position: absolute; top: 75%; right: 7.5%; width: 39%; font-size: 15px; line-height: 1.35; text-align: right; }
-.dates p { width: 100%; white-space: nowrap; }
-.dates p:first-child { border-bottom: 1px solid #080808; padding-bottom: 3px; margin-bottom: 3px; }
-.signatures { position: absolute; top: 80.3%; left: 8%; width: 84%; display: flex; justify-content: space-between; gap: 14%; font-size: 14px; line-height: 1.13; }
-.signatures section { width: 43%; }
-.signatures section:last-child { text-align: right; padding-top: 14px; }
-.signatures p { width: 100%; white-space: nowrap; }
-.signatureSpace { height: 62px; }
-.signer { text-decoration: underline; text-underline-offset: 2px; }
+.signatures {
+  --date-block-height: 54px;
+  --signature-line-height: 20px;
+  position: absolute;
+  top: 76%;
+  left: 5.8%;
+  right: 13.5%;
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: var(--signature-line-height);
+}
+.headmaster { width: 45%; padding-top: var(--date-block-height); }
+.coordinator { width: 34.8%; }
+.signatures p { white-space: nowrap; }
+.dates { width: 252px; height: var(--date-block-height); }
+.dateRule { display: inline-block; border-bottom: 1px solid #353535; }
+.dates p + p { padding-top: 3px; }
+.signatureRole { height: 40px; }
+.coordinator .signatureRole { padding-top: var(--signature-line-height); }
+.signatures .signer { margin-top: 64px; }
+.signer span { display: inline-block; border-bottom: 1px solid #353535; line-height: 1.05; }
 .watermark { position: absolute; top: 38%; left: 22%; width: 56%; height: 39%; opacity: .055; z-index: -1; display: flex; align-items: center; justify-content: center; }
 .watermark svg { width: 100%; height: 100%; fill: none; stroke: #00873a; stroke-width: 9px; }
 .watermark img { width: 100%; height: 100%; object-fit: contain; }

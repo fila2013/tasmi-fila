@@ -1613,6 +1613,37 @@ try {
     const after = await readNameRecord(record.id);
     assert.deepEqual(withoutNameChanges(after),withoutNameChanges(before));
   });
+  await test('colour-mode migration defaults to RGB, preserves RLS and keeps counter/epoch protected', async () => {
+    const policies = await rows("select * from pg_policies where schemaname='public' order by tablename,policyname");
+    const state = await counterState();
+    await database.exec(await readFile(new URL('../supabase/migrations/20261214000100_certificate_color_mode.sql',import.meta.url),'utf8'));
+    assert.equal((await rows('select certificate_color_mode from public.system_settings where id=1'))[0].certificate_color_mode,'rgb');
+    assert.deepEqual(await rows("select * from pg_policies where schemaname='public' order by tablename,policyname"),policies);
+    assert.deepEqual(await counterState(),state);
+    await asRole('authenticated',actors.admin,async()=>{
+      await rejects('update public.system_settings set current_certificate_sequence=0 where id=1',[],['42501']);
+      await rejects('update public.system_settings set certificate_sequence_epoch=gen_random_uuid() where id=1',[],['42501']);
+      for (const mode of ['RGB','CYMK','gray','']) await rejects('update public.system_settings set certificate_color_mode=$1 where id=1',[mode],['23514']);
+      await rejects('update public.system_settings set certificate_color_mode=null where id=1',[],['23502']);
+    });
+  });
+  await test('Admin can switch colour defaults both ways; revision invalidates stale export without advancing numbers',async()=>{
+    const before=await counterState(); const snapshot=await issueNumberInput(printId);
+    await asRole('authenticated',actors.admin,async()=>{
+      await query("update public.system_settings set certificate_color_mode='cmyk' where id=1");
+      await rejects(prepSql,snapshot,['40001']);
+    });
+    const changed=await counterState(); assert.notEqual(changed.revision,before.revision); assert.equal(changed.n,before.n); assert.equal(changed.epoch,before.epoch);
+    await asRole('authenticated',actors.admin,async()=>{ await query("update public.system_settings set certificate_color_mode='rgb' where id=1"); });
+    assert.equal((await rows('select certificate_color_mode from public.system_settings where id=1'))[0].certificate_color_mode,'rgb');
+  });
+  await test('Guru and inactive accounts cannot change the certificate colour default through table RLS',async()=>{
+    for (const actor of [actors.guruA,actors.guruB,actors.inactive,actors.unprofiled]) await asRole('authenticated',actor,async()=>{
+      assert.deepEqual(await rows("update public.system_settings set certificate_color_mode='cmyk' where id=1 returning id"),[]);
+    });
+    await asRole('anon',null,async()=>{ await rejects("update public.system_settings set certificate_color_mode='cmyk' where id=1",[],['42501']); });
+    assert.equal((await rows('select certificate_color_mode from public.system_settings where id=1'))[0].certificate_color_mode,'rgb');
+  });
   console.log(`\n${completed} database checks passed. Supabase Auth and Storage HTTP services are not exercised.`);
 } finally {
   await database.close();

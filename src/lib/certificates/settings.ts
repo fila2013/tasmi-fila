@@ -54,6 +54,7 @@ export async function loadCertificateSettings({ client, actor }: Dependencies): 
     const { data, error } = await client.from("system_settings").select("*").eq("id", 1).maybeSingle();
     if (error) return { ...empty, error: unavailable };
     if (!data) return { ...empty, error: "Pengaturan sistem belum tersedia. Jalankan seed database terlebih dahulu." };
+    if (data.certificate_color_mode === undefined) return { ...empty, error: "Mode warna belum tersedia. Jalankan migrasi 20261214000100_certificate_color_mode.sql di Supabase terlebih dahulu." };
     if (data.id !== 1 || !certificateStaticSettingsSchema.safeParse(data).success
       || !certificateRevisionSchema.safeParse(data.updated_at).success) {
       return { ...empty, error: "Pengaturan sertifikat tidak valid. Periksa data pengaturan sistem." };

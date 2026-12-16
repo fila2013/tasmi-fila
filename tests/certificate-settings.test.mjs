@@ -16,11 +16,21 @@ const settings = {
   certificate_number_prefix: "/STT/421.2-SDIT FIL/", headmaster_name: "Kepala Sekolah",
   headmaster_nik: "20170722 12 008", quran_coordinator_name: "Koordinator Al-Qur’an",
   quran_coordinator_nik: "20170722 12 011", certificate_city: "Bandar Lampung", paper_size: "A4",
-  school_logo_url: null, updated_at: revision,
+  school_logo_url: null, certificate_color_mode: "rgb", updated_at: revision,
 };
 const staticSettings = Object.fromEntries(Object.entries(settings).filter(([key]) => !["id", "is_input_session_active", "school_logo_url", "updated_at"].includes(key)));
 const validInput = { ...staticSettings, expected_updated_at: revision, remove_logo: false };
 const logoPath = "logos/10000000-0000-4000-8000-000000000001.png";
+
+test("colour default validates strictly and can be changed in either direction", async () => {
+  for (const certificate_color_mode of ["rgb","cmyk"]) {
+    const f=fixture(); assert.ok((await saveCertificateSettings({...validInput,certificate_color_mode},null,f.dependencies)).success);
+  }
+  for (const certificate_color_mode of [undefined,null,"CYMK","CMYK","gray"]) {
+    const f=fixture(); assert.ok((await saveCertificateSettings({...validInput,certificate_color_mode},null,f.dependencies)).fieldErrors?.certificate_color_mode);
+    assert.deepEqual(f.calls,[]);
+  }
+});
 const pngBytes = await sharp({ create: { width: 4, height: 4, channels: 3, background: "#0e7b28" } }).png().toBuffer();
 function png(name = "../../untrusted.svg") { return new File([pngBytes], name, { type: "image/png" }); }
 

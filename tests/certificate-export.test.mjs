@@ -20,7 +20,7 @@ const settings = {
   school_tagline: "Qur’ani, Cerdas & Mandiri", certificate_number_prefix: "/STT/421.2-SDIT FIL/",
   headmaster_name: "Kepala Sekolah", headmaster_nik: "20170722 12 008", quran_coordinator_name: "Koordinator Al-Qur’an",
   quran_coordinator_nik: "20170722 12 011", certificate_city: "Bandar Lampung", paper_size: "A4",
-  school_logo_url: null, updated_at: settingsRevision,
+  school_logo_url: null, certificate_color_mode: "rgb", updated_at: settingsRevision,
 };
 const input = { id: recordId, recordRevision, settingsRevision, contentRevision: certificateContentRevision(record, settings) };
 const logoPath = "logos/50000000-0000-4000-8000-000000000001.png";
@@ -137,6 +137,7 @@ test("visual fingerprint detects changes in student, scores, Juz, static text, l
     { record: { ...record, student_name: "Nama Berubah" } }, { record: { ...record, score_tajwid: 95 } },
     { record: { ...record, juz_details: [29] } }, { record: { ...record, is_mutqin: true } },
     { settings: { ...settings, headmaster_name: "Kepala Baru" } }, { settings: { ...settings, paper_size: "F4" } },
+    { settings: { ...settings, certificate_color_mode: "cmyk" } },
     { settings: { ...settings, school_logo_url: logoPath } },
   ]) assert.match((await prepareCertificateExport(input, fixture(options).dependencies)).error, /telah berubah/);
 });

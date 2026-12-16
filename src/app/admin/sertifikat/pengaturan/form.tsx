@@ -4,6 +4,7 @@ import { useActionState, useRef } from "react";
 import type { CertificateSettings, CertificateSettingsState } from "@/lib/certificates/settings-validation";
 import { saveCertificateSettingsAction } from "../actions";
 import { ResetCounter } from "./reset-counter";
+import { CERTIFICATE_COLOR_MODES } from "@/lib/certificates/color-mode";
 
 const fields = [
   { key: "school_name", label: "Nama sekolah", max: 150 },
@@ -47,6 +48,10 @@ export function CertificateSettingsForm({ settings, hasLogo }: { settings: Certi
       {hasLogo && <label className="mt-4 flex items-start gap-3 text-sm leading-6 text-slate-700"><input type="checkbox" name="remove_logo" className="mt-1 accent-emerald-800" />Gunakan kembali logo bawaan sekolah</label>}
       <label htmlFor="default-paper" className="mt-6 block text-sm font-medium text-slate-700">Ukuran kertas bawaan</label><select id="default-paper" name="paper_size" defaultValue={settings.paper_size} className="mt-2 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"><option value="A4">A4 · 210 × 297 mm</option><option value="F4">F4 · 210 × 330 mm</option></select>
       {state.fieldErrors?.paper_size && <p role="alert" className="mt-2 text-xs text-red-700">{state.fieldErrors.paper_size.join(" ")}</p>}
+      <label htmlFor="default-color-mode" className="mt-6 block text-sm font-medium text-slate-700">Mode warna PDF bawaan</label>
+      <select id="default-color-mode" name="certificate_color_mode" defaultValue={settings.certificate_color_mode} aria-describedby="color-mode-help" className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm sm:w-auto">{CERTIFICATE_COLOR_MODES.map((mode) => <option key={mode.value} value={mode.value}>{mode.label}</option>)}</select>
+      <p id="color-mode-help" className="mt-2 text-xs leading-6 text-slate-500">Bisa diganti lagi sebelum membuat PDF di halaman preview. Untuk percetakan, sesuaikan dengan profil yang diminta operator. Preview layar tetap RGB.</p>
+      {state.fieldErrors?.certificate_color_mode && <p role="alert" className="mt-2 text-xs text-red-700">{state.fieldErrors.certificate_color_mode.join(" ")}</p>}
     </fieldset>
     <button type="submit" disabled={pending} className="rounded-xl bg-emerald-900 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-emerald-700 disabled:cursor-wait disabled:opacity-50">{pending ? "Menyimpan pengaturan…" : "Simpan pengaturan sertifikat"}</button>
   </form>;

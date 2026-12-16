@@ -62,7 +62,7 @@ const settings = {
   school_logo_url: null, certificate_number_prefix: "/STT/421.2-SDIT FIL/",
   headmaster_name: "Ade Erma Agustina, M.Pd.", headmaster_nik: "20170722 12 008",
   quran_coordinator_name: "Ida Fithriyana ABM, S.Pd.I.", quran_coordinator_nik: "20170722 12 011",
-  certificate_city: "Bandar Lampung", paper_size: "A4", updated_at: CREATED_AT,
+  certificate_city: "Bandar Lampung", paper_size: "A4", certificate_color_mode: "rgb", updated_at: CREATED_AT,
 };
 const studentNames = ["Jihan Almira Putri Dhafian", "Khayna Najwa Putri Yansyah", "Ahmad Hafizh", "Maryam Azzahra", "Zaid Abdurrahman", "Aisyah Humaira"];
 const records = Array.from({ length: 26 }, (_, index) => {
@@ -459,7 +459,7 @@ const server = createServer(async (request, response) => {
     if (request.method === "PATCH" && table === "system_settings" && authenticated) {
       const input = await readJson(request);
       const keys = Object.keys(input || {});
-      const allowed = [...Object.keys(CERTIFICATE_TEXT_LIMITS), "paper_size", "school_logo_url", "is_input_session_active"];
+      const allowed = [...Object.keys(CERTIFICATE_TEXT_LIMITS), "paper_size", "certificate_color_mode", "school_logo_url", "is_input_session_active"];
       const params = parsedUrl.searchParams;
       const isSessionChange = keys.length === 1 && keys[0] === "is_input_session_active" && typeof input.is_input_session_active === "boolean";
       const isCertificateChange = keys.length >= 9 && !Object.hasOwn(input, "is_input_session_active")
@@ -468,6 +468,7 @@ const server = createServer(async (request, response) => {
         && input.certificate_number_prefix.replaceAll("/", "").trim().length > 0
         && input.certificate_number_prefix === input.certificate_number_prefix.trim()
         && ["A4", "F4"].includes(input.paper_size)
+        && ["rgb", "cmyk"].includes(input.certificate_color_mode)
         && (!Object.hasOwn(input, "school_logo_url") || input.school_logo_url === null || STORAGE_PATH.test(input.school_logo_url));
       if (!input || typeof input !== "object" || Array.isArray(input) || !keys.length || keys.some((key) => !allowed.includes(key))
         || (!isSessionChange && !isCertificateChange) || params.get("id") !== "eq.1"

@@ -1,5 +1,7 @@
 # Tasmi Fila
 
+Sertifikat: [pilihan RGB / CMYK untuk PDF digital dan cetak](docs/WARNA_SERTIFIKAT.md), dengan bawaan tersimpan dan penggantian per ekspor. Jalankan migrasi `20261214000100_certificate_color_mode.sql` sekali sebelum menggunakan pembaruan ini.
+
 Input Guru: [konfirmasi pemberitahuan melalui wali kelas](docs/KONFIRMASI_INPUT_GURU.md) sebelum formulir Tasmi’ dibuka. Sudah dikabarkan melanjutkan; Belum atau Escape kembali ke dashboard. Tidak ada migrasi atau environment tambahan.
 
 Dashboard Guru: [rincian empat nilai pada pengiriman terbaru](docs/DASHBOARD_GURU_NILAI.md). Fashohah, Tajwid, Kelancaran, dan Kompilasi tampil untuk catatan pending maupun terverifikasi, dengan tampilan dua kolom pada ponsel. Tidak ada migrasi atau environment tambahan.

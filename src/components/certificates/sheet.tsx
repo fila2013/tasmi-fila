@@ -17,6 +17,8 @@ export function CertificateSheet({ model, paper, logoUrl, sheetRef }: {
 }) {
   const size = PAPER_SIZES[paper];
   const style = { "--certificate-color": model.color, width: `${size.widthMm}mm`, height: `${size.heightMm}mm` } as CSSProperties;
+  const shortHijriDate = model.dates.hijri.replace(/^0/, "").replace(/ Hijriyah$/, " H");
+  const signatureSchoolName = model.schoolName.replace(/^SDIT\s+Fitrah\s+Insani\s+Langkapura$/i, "SDIT Fitrah Insani Langkapura");
   return <div ref={sheetRef} className={styles.sheet} style={style} data-certificate-sheet data-paper={paper} aria-label={`Sertifikat Tasmi’ ${model.studentName}`}>
     <img alt="" className={styles.frame} src={frameSource(model.color)} draggable={false} />
     <div className={styles.watermark} aria-hidden="true">
@@ -41,10 +43,26 @@ export function CertificateSheet({ model, paper, logoUrl, sheetRef }: {
       <tbody>{model.scores.map((score) => <tr key={score.label}><th scope="row">{score.label}</th><td>{score.value}</td><td>{score.predicate}</td></tr>)}</tbody>
     </table>
     <p className={styles.prayer} data-fit-text>Semoga menjadi ahlul Qur’an yang istiqamah dan berguna bagi agama, nusa dan bangsa.</p>
-    <div className={styles.dates}><p data-fit-text>{model.city}, {model.dates.gregorian}</p><p data-fit-text>{model.dates.hijri}</p></div>
-    <div className={styles.signatures}>
-      <section><p>Mengetahui,</p><p data-fit-text>Kepala {model.schoolName}</p><div className={styles.signatureSpace} /><p className={styles.signer} data-fit-text>{model.headmaster}</p><p data-fit-text>NIK. {model.headmasterNik}</p></section>
-      <section><p>Koordinator Al-Qur’an</p><div className={styles.signatureSpace} /><p className={styles.signer} data-fit-text>{model.coordinator}</p><p data-fit-text>NIK. {model.coordinatorNik}</p></section>
-    </div>
+    <footer className={styles.signatures}>
+      <section className={styles.headmaster}>
+        <div className={styles.signatureRole}>
+          <p>Mengetahui,</p>
+          <p data-fit-text>Kepala {signatureSchoolName}</p>
+        </div>
+        <p className={styles.signer} data-fit-text><span>{model.headmaster}</span></p>
+        <p data-fit-text>NIK {model.headmasterNik}</p>
+      </section>
+      <section className={styles.coordinator}>
+        <div className={styles.dates}>
+          <p data-fit-text><span className={styles.dateRule}>{model.city}, {model.dates.gregorian}</span></p>
+          <p data-fit-text>{shortHijriDate}</p>
+        </div>
+        <div className={styles.signatureRole}>
+          <p>Koordinator Al-Qur’an</p>
+        </div>
+        <p className={styles.signer} data-fit-text><span>{model.coordinator}</span></p>
+        <p data-fit-text>NIK {model.coordinatorNik}</p>
+      </section>
+    </footer>
   </div>;
 }

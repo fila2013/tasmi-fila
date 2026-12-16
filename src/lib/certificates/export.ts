@@ -48,6 +48,7 @@ export function certificateContentRevision(record: MonitoringRecord, settings: C
     model: certificateModel(record, settings),
     schoolClass: { id: record.class_id, name: record.school_class?.name, color: record.school_class?.color_code },
     defaultPaper: settings.paper_size,
+    defaultColorMode: settings.certificate_color_mode,
     logoPath: settings.school_logo_url,
     numberMiddle: settings.certificate_number_prefix,
   };
