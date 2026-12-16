@@ -30,9 +30,9 @@
   --date-block-height: 54px;
   --signature-line-height: 20px;
   position: absolute;
-  top: 76%;
-  left: 5.8%;
-  right: 13.5%;
+  top: 74%;
+  left: 8.5%;
+  right: 8.5%;
   display: flex;
   justify-content: space-between;
   text-align: left;
@@ -40,15 +40,17 @@
   font-weight: 700;
   line-height: var(--signature-line-height);
 }
-.headmaster { width: 45%; padding-top: var(--date-block-height); }
-.coordinator { width: 34.8%; }
+/* On F4 the taller sheet adds less space above the frame's lower curve. */
+.sheet[data-paper="F4"] .signatures { top: 73%; }
+.headmaster { width: 48%; padding-top: var(--date-block-height); }
+.coordinator { width: 34%; }
 .signatures p { white-space: nowrap; }
-.dates { width: 252px; height: var(--date-block-height); }
+.dates { height: var(--date-block-height); }
 .dateRule { display: inline-block; border-bottom: 1px solid #353535; }
 .dates p + p { padding-top: 3px; }
 .signatureRole { height: 40px; }
 .coordinator .signatureRole { padding-top: var(--signature-line-height); }
-.signatures .signer { margin-top: 64px; }
+.signatures .signer { margin-top: 48px; }
 .signer span { display: inline-block; border-bottom: 1px solid #353535; line-height: 1.05; }
 .watermark { position: absolute; top: 38%; left: 22%; width: 56%; height: 39%; opacity: .055; z-index: -1; display: flex; align-items: center; justify-content: center; }
 .watermark svg { width: 100%; height: 100%; fill: none; stroke: #00873a; stroke-width: 9px; }

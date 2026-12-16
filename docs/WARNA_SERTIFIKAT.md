@@ -13,7 +13,7 @@ Jalankan SQL `supabase/migrations/20261214000100_certificate_color_mode.sql` mel
 
 Migrasi menambah `system_settings.certificate_color_mode` (`rgb` / `cmyk`), dengan bawaan `rgb` untuk mempertahankan hasil lama. Izin UPDATE kolom diberikan melalui RLS Admin aktif yang sudah ada. Penghitung dan epoch tetap tidak dapat diubah langsung. Trigger revisi yang sudah ada otomatis memperhitungkan kolom baru.
 
-Tidak ada environment atau dependensi baru. SQL belum dijalankan ke Supabase hosted oleh pengujian ini. Jika migrasi belum terpasang, aplikasi menampilkan pesan untuk menjalankannya.
+Jika kolom mode warna belum tersedia, Preview Sertifikat memakai RGB sebagai bawaan dan tetap mengizinkan pilihan RGB atau CMYK untuk setiap ekspor. Migrasi mengaktifkan penyimpanan pilihan bawaan sekolah. Pengujian menggunakan database lokal.
 
 ## Penggunaan
 

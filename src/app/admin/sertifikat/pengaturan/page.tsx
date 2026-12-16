@@ -16,7 +16,7 @@ export default async function CertificateSettingsPage() {
       {result.logoUrl && <div className="rounded-xl border border-slate-100 bg-slate-50 p-5"><p className="mb-4 text-xs font-semibold text-slate-600">Logo saat ini</p><img src={result.logoUrl} alt={`Logo ${result.settings.school_name}`} className="h-24 max-w-full object-contain" /></div>}
       {result.logoError && <p role="alert" className="rounded-xl bg-amber-50 p-4 text-sm leading-7 text-amber-900">{result.logoError}</p>}
       {!result.settings.school_logo_url && <p className="rounded-xl bg-slate-50 p-4 text-sm leading-7 text-slate-600">Sertifikat memakai logo bawaan sekolah. Unggah logo baru di bawah jika identitas sekolah perlu diperbarui.</p>}
-      <CertificateSettingsForm key={result.settings.updated_at} settings={result.settings} hasLogo={Boolean(result.settings.school_logo_url)} />
+      <CertificateSettingsForm key={result.settings.updated_at} settings={result.settings} hasLogo={Boolean(result.settings.school_logo_url)} canSaveColorMode={result.canSaveColorMode === true} />
     </section>}
   </>;
 }

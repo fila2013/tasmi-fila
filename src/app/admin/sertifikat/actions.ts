@@ -12,8 +12,12 @@ import type { CertificateSettingsState } from "@/lib/certificates/settings-valid
 export async function saveCertificateSettingsAction(_previous: CertificateSettingsState, form: FormData): Promise<CertificateSettingsState> {
   const { profile } = await requireRole("admin");
   const client = await createClient();
-  const input = Object.fromEntries(["school_name", "school_tagline", "certificate_number_prefix", "headmaster_name", "headmaster_nik", "quran_coordinator_name", "quran_coordinator_nik", "certificate_city", "paper_size", "certificate_color_mode", "expected_updated_at"].map((key) => [key, form.get(key)]));
-  const result = await saveCertificateSettings({ ...input, remove_logo: form.get("remove_logo") === "on" }, form.get("logo"), { client, actor: profile });
+  const input = Object.fromEntries(["school_name", "school_tagline", "certificate_number_prefix", "headmaster_name", "headmaster_nik", "quran_coordinator_name", "quran_coordinator_nik", "certificate_city", "paper_size", "expected_updated_at"].map((key) => [key, form.get(key)]));
+  const result = await saveCertificateSettings({
+    ...input,
+    certificate_color_mode: form.get("certificate_color_mode") ?? undefined,
+    remove_logo: form.get("remove_logo") === "on",
+  }, form.get("logo"), { client, actor: profile });
   if (result.success) {
     revalidatePath("/admin/sertifikat", "layout");
     revalidatePath("/admin/pengaturan");

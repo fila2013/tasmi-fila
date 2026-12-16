@@ -17,7 +17,7 @@ const fields = [
   { key: "quran_coordinator_nik", label: "NIK koordinator Al-Qur’an", max: 50 },
 ] as const;
 
-export function CertificateSettingsForm({ settings, hasLogo }: { settings: CertificateSettings; hasLogo: boolean }) {
+export function CertificateSettingsForm({ settings, hasLogo, canSaveColorMode }: { settings: CertificateSettings; hasLogo: boolean; canSaveColorMode: boolean }) {
   const formRef = useRef<HTMLFormElement>(null);
   const [state, action, pending] = useActionState(async (previous: CertificateSettingsState, form: FormData) => {
     // Omit the browser's empty multipart File placeholder when no image is selected.
@@ -49,8 +49,10 @@ export function CertificateSettingsForm({ settings, hasLogo }: { settings: Certi
       <label htmlFor="default-paper" className="mt-6 block text-sm font-medium text-slate-700">Ukuran kertas bawaan</label><select id="default-paper" name="paper_size" defaultValue={settings.paper_size} className="mt-2 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"><option value="A4">A4 · 210 × 297 mm</option><option value="F4">F4 · 210 × 330 mm</option></select>
       {state.fieldErrors?.paper_size && <p role="alert" className="mt-2 text-xs text-red-700">{state.fieldErrors.paper_size.join(" ")}</p>}
       <label htmlFor="default-color-mode" className="mt-6 block text-sm font-medium text-slate-700">Mode warna PDF bawaan</label>
-      <select id="default-color-mode" name="certificate_color_mode" defaultValue={settings.certificate_color_mode} aria-describedby="color-mode-help" className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm sm:w-auto">{CERTIFICATE_COLOR_MODES.map((mode) => <option key={mode.value} value={mode.value}>{mode.label}</option>)}</select>
-      <p id="color-mode-help" className="mt-2 text-xs leading-6 text-slate-500">Bisa diganti lagi sebelum membuat PDF di halaman preview. Untuk percetakan, sesuaikan dengan profil yang diminta operator. Preview layar tetap RGB.</p>
+      <select id="default-color-mode" name="certificate_color_mode" defaultValue={settings.certificate_color_mode} disabled={!canSaveColorMode} aria-describedby="color-mode-help" className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm disabled:bg-slate-100 sm:w-auto">{CERTIFICATE_COLOR_MODES.map((mode) => <option key={mode.value} value={mode.value}>{mode.label}</option>)}</select>
+      <p id="color-mode-help" className="mt-2 text-xs leading-6 text-slate-500">{canSaveColorMode
+        ? "Bisa diganti lagi sebelum membuat PDF di halaman preview. Untuk percetakan, sesuaikan dengan profil yang diminta operator. Preview layar tetap RGB."
+        : "PDF memakai RGB sebagai bawaan. Anda tetap bisa memilih RGB atau CMYK di preview. Untuk menyimpan mode bawaan sekolah, jalankan migrasi 20261214000100_certificate_color_mode.sql."}</p>
       {state.fieldErrors?.certificate_color_mode && <p role="alert" className="mt-2 text-xs text-red-700">{state.fieldErrors.certificate_color_mode.join(" ")}</p>}
     </fieldset>
     <button type="submit" disabled={pending} className="rounded-xl bg-emerald-900 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-emerald-700 disabled:cursor-wait disabled:opacity-50">{pending ? "Menyimpan pengaturan…" : "Simpan pengaturan sertifikat"}</button>

@@ -1,6 +1,6 @@
 # Tasmi Fila
 
-Sertifikat: [pilihan RGB / CMYK untuk PDF digital dan cetak](docs/WARNA_SERTIFIKAT.md), dengan bawaan tersimpan dan penggantian per ekspor. Jalankan migrasi `20261214000100_certificate_color_mode.sql` sekali sebelum menggunakan pembaruan ini.
+Sertifikat: [pilihan RGB / CMYK untuk PDF digital dan cetak](docs/WARNA_SERTIFIKAT.md). Preview memakai RGB sebagai bawaan bila kolom mode warna belum tersedia. Jalankan migrasi `20261214000100_certificate_color_mode.sql` untuk menyimpan pilihan bawaan sekolah.
 
 Input Guru: [konfirmasi pemberitahuan melalui wali kelas](docs/KONFIRMASI_INPUT_GURU.md) sebelum formulir Tasmi’ dibuka. Sudah dikabarkan melanjutkan; Belum atau Escape kembali ke dashboard. Tidak ada migrasi atau environment tambahan.
 

@@ -215,6 +215,19 @@ test("each print uses the global candidate and the current click period", async 
 });
 
 const commitInput = { ...input, requestId: "70000000-0000-4000-8000-000000000001", expectedSequence: 0, sequenceEpoch: allocation.sequence_epoch };
+test("an existing verified certificate can be prepared and committed without the color migration", async () => {
+  const legacySettings = { ...settings };
+  delete legacySettings.certificate_color_mode;
+  const state = fixture({ settings: legacySettings });
+  const prepared = await prepareCertificateExport(input, state.dependencies);
+  assert.equal(prepared.number, expectedNumber);
+  assert.deepEqual(await completeCertificateExport(commitInput, state.dependencies), { committed: true });
+  assert.deepEqual(state.calls.filter(([method]) => method === "rpc").map(([, name]) => name), [
+    "prepare_tasmi_certificate_number",
+    "commit_tasmi_certificate_print",
+  ]);
+});
+
 test("confirmation validates role/request/content before committing a successfully rendered PDF", async () => {
   for (const actor of [null, { role: "guru" }, { ...fixture().dependencies.actor, is_active: false }]) {
     const state = fixture({ actor });

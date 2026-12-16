@@ -43,6 +43,7 @@ export const certificateStaticSettingsSchema = z.object({
 });
 
 export const certificateSettingsSchema = certificateStaticSettingsSchema.extend({
+  certificate_color_mode: certificateColorModeSchema.optional(),
   expected_updated_at: certificateRevisionSchema,
   remove_logo: z.boolean({ error: "Status penghapusan logo tidak valid." }),
 }).strict();

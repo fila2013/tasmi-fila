@@ -26,7 +26,7 @@ test("colour default validates strictly and can be changed in either direction",
   for (const certificate_color_mode of ["rgb","cmyk"]) {
     const f=fixture(); assert.ok((await saveCertificateSettings({...validInput,certificate_color_mode},null,f.dependencies)).success);
   }
-  for (const certificate_color_mode of [undefined,null,"CYMK","CMYK","gray"]) {
+  for (const certificate_color_mode of [null,"CYMK","CMYK","gray"]) {
     const f=fixture(); assert.ok((await saveCertificateSettings({...validInput,certificate_color_mode},null,f.dependencies)).fieldErrors?.certificate_color_mode);
     assert.deepEqual(f.calls,[]);
   }
@@ -161,7 +161,7 @@ test("load reads the singleton and signs only validated private logo paths", asy
 });
 
 test("load sanitizes unavailable or malformed settings and can report a recoverable logo error", async () => {
-  for (const options of [{ data: null }, { data: { ...settings, paper_size: "LETTER" } }, { throwQuery: true }, { data: null, error: { message: "private provider detail" } }]) {
+  for (const options of [{ data: null }, { data: { ...settings, paper_size: "LETTER" } }, { data: { ...settings, certificate_color_mode: null } }, { throwQuery: true }, { data: null, error: { message: "private provider detail" } }]) {
     const result = await loadCertificateSettings(fixture(options).dependencies);
     assert.ok(result.error);
     assert.equal(result.settings, null);
@@ -174,6 +174,27 @@ test("load sanitizes unavailable or malformed settings and can report a recovera
     assert.equal(result.logoUrl, null);
     assert.ok(!JSON.stringify(result).includes("private provider detail"));
   }
+});
+
+test("settings use RGB on older databases and an omitted default is never sent in the update", async () => {
+  const legacySettings = { ...settings };
+  delete legacySettings.certificate_color_mode;
+  const legacy = fixture({ data: legacySettings });
+  const loaded = await loadCertificateSettings(legacy.dependencies);
+  assert.deepEqual(loaded.settings, settings);
+  assert.equal(loaded.canSaveColorMode, false);
+
+  const modern = fixture({ data: { ...settings, certificate_color_mode: "cmyk" } });
+  const current = await loadCertificateSettings(modern.dependencies);
+  assert.equal(current.settings.certificate_color_mode, "cmyk");
+  assert.equal(current.canSaveColorMode, true);
+
+  const input = { ...validInput };
+  delete input.certificate_color_mode;
+  const save = await saveCertificateSettings(input, null, legacy.dependencies);
+  assert.ok(save.success);
+  const [, update] = legacy.calls.find(([method]) => method === "update");
+  assert.equal(Object.hasOwn(update, "certificate_color_mode"), false);
 });
 
 test("saving static settings conditionally matches singleton raw microsecond revision and preserves logo and input session", async () => {
